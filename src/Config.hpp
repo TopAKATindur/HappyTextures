@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
-#include <geode.texture-loader/include/TextureLoader.hpp>
+#include <geode.texture-loader/TextureLoader.hpp>
 
 class Config {
     protected:
@@ -10,10 +10,10 @@ class Config {
     std::unordered_map<std::string, std::vector<matjson::Value>> m_packSettings;
 
     std::optional<matjson::Value> loadIntoJson(geode::texture_loader::Pack pack) {
-        std::filesystem::path json = pack.resourcesPath / "pack.json";
-        if (!std::filesystem::exists(json)) return std::nullopt;
+        auto json = pack.resourcesPath / "pack.json";
+        if (!json.exists()) return std::nullopt;
 
-        std::ifstream inputFile(json);
+        std::ifstream inputFile(json.string());
 
         auto res = matjson::parse(inputFile);
         if (!res.ok()) return std::nullopt;

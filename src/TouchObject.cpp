@@ -1,5 +1,5 @@
 #include "TouchObject.hpp"
-#include <alphalaneous.alphas_geode_utils/include/Utils.hpp>
+#include <alphalaneous.alphas_geode_utils/Utils.hpp>
 #include "UIModding.hpp"
 #include "HPTCCNode.hpp"
 

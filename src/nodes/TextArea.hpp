@@ -21,6 +21,6 @@ class $modify(MyTextArea, TextArea) {
     };
 
     std::string riftString(std::string_view input);
-    void setString(gd::string p0);
+    void setString(std::string p0);
     void setHappyTexturesModified(bool refresh = false);
 };

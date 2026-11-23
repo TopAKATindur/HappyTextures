@@ -1,12 +1,12 @@
 {
-    "geode": "5.10.0",
+    "geode": "6.0.0-beta.1",
     "gd": {
-        "win": "2.2081",
-        "android": "2.2081",
-        "mac": "2.2081",
-        "ios": "2.2081"
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
     },
-    "version": "v2.1.14",
+    "version": "v2.1.15",
     "id": "uproxide.happy_textures",
     "name": "Happy Textures x3c",
     "developer": "Uproxide",
@@ -14,14 +14,14 @@
     "early-load": true,
     "dependencies": {
         "geode.node-ids": ">=v1.15.0",
-        "alphalaneous.alphas_geode_utils": ">=v1.2.3",
+        "alphalaneous.alphas_geode_utils": ">=v1.3.0-beta.2",
         "prevter.imageplus": {
             "required": true,
-            "version": ">=v1.0.0"
+            "version": ">=v1.2.2"
         },
         "geode.texture-loader": {
             "required": true,
-            "version": ">=v1.9.0"
+            "version": ">=v1.11.0"
         },
         "raydeeux.pages_api": {
             "required": false,
@@ -75,3 +75,4 @@
         }
     }
 }
+ 

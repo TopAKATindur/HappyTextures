@@ -3,7 +3,7 @@
 #include "../Macros.hpp"
 #include "../UIModding.hpp"
 #include "../Utils.hpp"
-#include "alphalaneous.alphas_geode_utils/include/Utils.hpp"
+#include <alphalaneous.alphas_geode_utils/Utils.hpp>
 
 using namespace geode::prelude;
 

@@ -52,7 +52,7 @@ void MyCCLabelBMFont::limitLabelWidth(float width, float defaultScale, float min
 }
 
 class $modify(LabelGameObject) {
-    void createLabel(gd::string text) {
+    void createLabel(std::string text) {
         LabelGameObject::createLabel(text);
 
         if (std::string_view(m_label->getFntFile()) == "bigFont.fnt") {

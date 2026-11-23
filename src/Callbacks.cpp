@@ -61,7 +61,7 @@ void Callbacks::generateMenuLayerCallbacks() {
     
     REGISTER_CALLBACK(MenuLayer, onAchievements);
     REGISTER_CALLBACK(MenuLayer, onDaily);
-    REGISTER_CALLBACK(MenuLayer, onMoreGames);
+    REGISTER_CALLBACK(MenuLayer, onNews);
     REGISTER_CALLBACK(MenuLayer, onMyProfile);
     REGISTER_CALLBACK(MenuLayer, onOptions);
     REGISTER_CALLBACK(MenuLayer, onStats);

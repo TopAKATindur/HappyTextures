@@ -14,7 +14,7 @@
 #include "Config.hpp"
 #include "HPTParser.hpp"
 #include "HPTCCNode.hpp"
-#include <raydeeux.pages_api/include/PagesAPI.h>
+#include <raydeeux.pages_api/PagesAPI.h>
 #include "LabelValues.hpp"
 
 using namespace geode::prelude;
@@ -698,17 +698,28 @@ std::vector<std::string> UIModding::generateValidSprites(const std::string& path
 
     if (!path.empty()) {
         for (const auto& pack : Utils::getActivePacks()) {
-            std::filesystem::path sprPath = pack.resourcesPath / path;
-            if (!std::filesystem::is_directory(sprPath)) continue;
+            auto sprPath = pack.resourcesPath / path;
+            if (!sprPath.isDir()) continue;
 
-            for (const auto& entry : std::filesystem::directory_iterator(sprPath)) {
-                const auto& file = entry.path();
-                const std::string name = file.filename().stem().string();
+            auto iterator = asp::fs::iterDir(sprPath);
+                if (!iterator) return validSprites;
+
+                for (const auto& result : iterator.unwrap()) {
+                    if (!result) return validSprites;
+                    auto& entry = result.unwrap();
+
+                    const auto& file = entry.path;
+
+                    auto stem = file.stem();
+                    auto filename = file.filename();
+                    if (!stem || !filename) continue;
+
+                    const std::string name{*stem};
 
                 if (utils::string::endsWith(name, "-hd") || utils::string::endsWith(name, "-uhd"))
                     continue;
 
-                const std::string sprName = fmt::format("{}\\{}", path, file.filename().string());
+                const std::string sprName = fmt::format("{}\\{}", path, file.filename());
                 if (alpha::utils::cocos::getSprite(sprName))
                     validSprites.push_back(sprName);
             }
@@ -1483,15 +1494,15 @@ void UIModding::startFileListeners() {
 
     const auto& packs = Utils::getActivePacks();
     for (const auto& pack : packs) {
-        std::filesystem::path uiPath = pack.resourcesPath / "ui";
+        auto uiPath = pack.resourcesPath / "ui";
 
         auto fw = new FileWatcher(uiPath, std::chrono::milliseconds(500));
 
         listeners.push_back(fw);
 
         std::thread([this, fw, pack]() mutable {
-            fw->start([this, pack](std::filesystem::path pathToWatch, FileStatus status) -> void {
-                if (!std::filesystem::is_regular_file(pathToWatch) && status != FileStatus::erased) {
+            fw->start([this, pack](asp::fs::Path pathToWatch, FileStatus status) -> void {
+                if (!pathToWatch.isFile() && status != FileStatus::erased) {
                     return;
                 }
 
@@ -1562,17 +1573,27 @@ void UIModding::loadNodeFiles() {
     
     for (const auto& pack : packs) {
         auto path = pack.resourcesPath;
-        std::filesystem::path nodePath = path / "ui";
+        auto nodePath = path / "ui";
         
-        if (std::filesystem::is_directory(nodePath)) {
-            for (const auto& entry : std::filesystem::directory_iterator(nodePath)) {
-                const std::string fileName = utils::string::pathToString(entry.path().filename());
-                std::vector<std::string> parts = utils::string::split(fileName, ".");
-                std::string type = parts.empty() ? "" : parts[0];
+        if (nodePath.isDir()) {
+            auto iterator = asp::fs::iterDir(nodePath);
+            if (!iterator) continue;
 
-                auto fileData = utils::file::readString(entry.path());
+            for (const auto& result : iterator.unwrap()) {
+                if (!result) continue;
+                auto& entry = result.unwrap();
 
-                auto extension = utils::string::toLower(utils::string::pathToString(entry.path().extension()));
+                auto filename = entry.path.filename();
+                if (!filename) continue;
+
+                std::string fileName{*filename};
+                auto dotPos = fileName.find('.');
+                if (dotPos == std::string::npos) continue;
+
+                std::string type = fileName.substr(0, dotPos);
+                std::string extension = utils::string::toLower(fileName.substr(fileName.rfind('.')));
+
+                auto fileData = utils::file::readString(entry.path.string());
 
                 if (fileData.isOk()) {
                     if (extension == ".json") {

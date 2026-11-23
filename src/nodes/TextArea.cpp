@@ -28,7 +28,7 @@ std::string MyTextArea::riftString(std::string_view input) {
     return std::string(input);
 }
 
-void MyTextArea::setString(gd::string p0) {
+void MyTextArea::setString(std::string p0) {
     auto fields = m_fields.self();
     if (fields->m_string != p0) {
         fields->m_compiled = false;

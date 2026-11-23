@@ -3,9 +3,10 @@
 #include <Geode/Geode.hpp>
 #include "UIModding.hpp"
 #include "Macros.hpp"
-#include <geode.texture-loader/include/TextureLoader.hpp>
-#include <alphalaneous.alphas_geode_utils/include/Utils.hpp>
+#include <geode.texture-loader/TextureLoader.hpp>
+#include <alphalaneous.alphas_geode_utils/Utils.hpp>
 #include <queue>
+#include <asp/fs/fs.hpp>
 
 using namespace geode::prelude;
 
@@ -392,15 +393,21 @@ namespace Utils {
 
         for (const auto& pack : Utils::getActivePacks()) {
             auto path = pack.resourcesPath;
-            if (!std::filesystem::is_directory(path)) continue;
+            if (!path.exists()) continue;
 
-            const auto packStr = utils::string::pathToString(path);
+            const auto packStr = path.string();
             const size_t baseLen = packStr.length() + 1;
 
-            for (const auto& entry : std::filesystem::recursive_directory_iterator(path)) {
-                if (!entry.is_regular_file()) continue;
+            auto iterator = asp::fs::iterDirRecursive(path.parent().value());
+            if (!iterator) return;
 
-                const std::string fullPath = utils::string::pathToString(entry);
+            for (const auto& result : iterator.unwrap()) {
+                if (!result) return;
+                auto& entry = result.unwrap();
+
+                if (!entry.isFile()) continue;
+
+                const std::string fullPath = entry.path.string();
                 if (fullPath.length() <= baseLen) continue;
 
                 std::string subStr = fullPath.substr(baseLen);
@@ -417,24 +424,30 @@ namespace Utils {
 
         for (const auto& pack : Utils::getActivePacks()) {
             auto path = pack.resourcesPath;
-            if (!std::filesystem::is_directory(path)) continue;
+            if (!path.isDir()) continue;
 
             auto spritesheetsDir = path / "spritesheets";
             
-            if (!std::filesystem::is_directory(spritesheetsDir)) continue;
+            if (!spritesheetsDir.isDir()) continue;
 
-            const auto packStr = utils::string::pathToString(path);
+            const auto packStr = path.string();
             const size_t baseLen = packStr.length() + 1;
 
-            for (auto& entry : std::filesystem::recursive_directory_iterator(spritesheetsDir)) {
-                if (!entry.is_regular_file()) continue;
+            auto iterator = asp::fs::iterDirRecursive(spritesheetsDir);
+            if (!iterator) return;
 
-                auto extension = utils::string::pathToString(entry.path().extension());
+            for (auto result : iterator.unwrap()) {
+                if (!result) return;
+                auto entry = result.unwrap();
+                
+                if (!entry.isFile()) continue;
+
+                auto extension = entry.path.string();
                 utils::string::toLowerIP(extension);
 
                 if (extension != ".plist") continue;
 
-                auto full = utils::string::pathToString(entry.path());
+                auto full = entry.path.string();
 
                 qualityToNormal(full);
 
@@ -850,17 +863,28 @@ namespace Utils {
 
         if (!path.empty()) {
             for (const auto& pack : Utils::getActivePacks()) {
-                std::filesystem::path sprPath = pack.resourcesPath / path;
-                if (!std::filesystem::is_directory(sprPath)) continue;
+                auto sprPath = pack.resourcesPath / path;
+                if (!sprPath.isDir()) continue;
 
-                for (const auto& entry : std::filesystem::directory_iterator(sprPath)) {
-                    const auto& file = entry.path();
-                    const std::string name = file.filename().stem().string();
+                auto iterator = asp::fs::iterDir(sprPath.parent().value());
+                if (!iterator) return validSprites;
+
+                for (const auto& result : iterator.unwrap()) {
+                    if (!result) return validSprites;
+                    auto& entry = result.unwrap();
+
+                    const auto& file = entry.path;
+
+                    auto stem = file.stem();
+                    auto filename = file.filename();
+                    if (!stem || !filename) continue;
+
+                    const std::string name{*stem};
 
                     if (utils::string::endsWith(name, "-hd") || utils::string::endsWith(name, "-uhd"))
                         continue;
 
-                    const std::string sprName = fmt::format("{}\\{}", path, file.filename().string());
+                    const std::string sprName = fmt::format("{}\\{}", path, file.filename());
                     if (alpha::utils::cocos::getSprite(sprName))
                         validSprites.push_back(sprName);
                 }

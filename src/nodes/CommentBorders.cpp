@@ -3,7 +3,7 @@
 #include "../Macros.hpp"
 #include "../UIModding.hpp"
 #include "../Utils.hpp"
-#include <alphalaneous.alphas_geode_utils/include/ObjectModify.hpp>
+#include <alphalaneous.alphas_geode_utils/ObjectModify.hpp>
 #include <Geode/modify/ProfilePage.hpp>
 #include <Geode/modify/InfoLayer.hpp>
 #include <Geode/modify/LevelLeaderboard.hpp>
@@ -283,13 +283,13 @@ class $modify(MessagesProfilePage) {
     }
 };
 
-class $modify(FriendsProfilePage) {
+/*class $modify(FriendsProfilePage) {
     
     void setupUsersBrowser(cocos2d::CCArray* users, UserListType type) {
         FriendsProfilePage::setupUsersBrowser(users, type);
         static_cast<MyGJCommentListLayer*>(m_listLayer)->setBorder();
     }
-};
+};*/ // this doesnt exist anymore fuck yooouuu robtop dude
 
 class $modify(FRequestProfilePage) {
     
