@@ -664,7 +664,7 @@ void UIModding::setText(CCNode* node, const matjson::Value& attributes) {
             textObject = textNode;
         } 
         else if (auto buttonNode = typeinfo_cast<CCMenuItemSpriteExtra*>(node)) {
-            if (auto searchButton = buttonNode->getChildByType<SearchButton>(0)) {
+            if (auto searchButton = alpha::utils::cocos::getChildByClassName(buttonNode, "SearchButton", 0).value_or(nullptr)) {
                 textObject = searchButton->getChildByType<CCLabelBMFont>(0);
             } 
             else if (auto buttonSprite = buttonNode->getChildByType<ButtonSprite>(0)) {
